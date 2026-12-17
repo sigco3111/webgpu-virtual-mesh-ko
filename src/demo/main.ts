@@ -1,5 +1,7 @@
+// Modified in the Korean localization fork: demo copy, keyboard labels and data host configuration.
 import {
   getStaticBasePath,
+  setStaticBasePath,
   VirtualMeshRenderer,
   type CameraPose,
   type VgmCatalogEntry,
@@ -10,6 +12,7 @@ import { buildArchipelagoScene } from '../world/archipelago-scene.ts';
 import { buildSanctumOfTheSunCanyonScene } from '../world/canyon-scene.ts';
 import { buildEmeraldCloisterScene } from '../world/cloister-scene.ts';
 import { buildRimefrostFjordScene } from '../world/fjord-scene.ts';
+import { worldCopy } from './ko.ts';
 
 interface CameraPreset {
   name: string;
@@ -27,78 +30,78 @@ const SHOWCASE_WORLD_IDS = new Set([
 
 const ASSET_PRESETS: Record<string, CameraPreset[]> = {
   sanctum_canyon: [
-    { name: 'Sunlit Sanctum', canyonBookmarkId: 'sanctum' },
-    { name: 'Statue Macro', canyonBookmarkId: 'statue_closeup' },
-    { name: 'Canyon Gate', canyonBookmarkId: 'canyon_gate' },
-    { name: 'Colonnade Walk', canyonBookmarkId: 'sentinel_colonnade' },
-    { name: 'Cliff Sanctuary', canyonBookmarkId: 'cliff_sanctuary' },
-    { name: 'Sun Valley', canyonBookmarkId: 'valley_aerial' },
+    { name: '햇빛 드는 성소', canyonBookmarkId: 'sanctum' },
+    { name: '조각상 확대', canyonBookmarkId: 'statue_closeup' },
+    { name: '협곡 입구', canyonBookmarkId: 'canyon_gate' },
+    { name: '열주 회랑', canyonBookmarkId: 'sentinel_colonnade' },
+    { name: '절벽 성소', canyonBookmarkId: 'cliff_sanctuary' },
+    { name: '태양 계곡', canyonBookmarkId: 'valley_aerial' },
   ],
   rimefrost_fjord: [
-    { name: 'Aurora Fjord', canyonBookmarkId: 'fjord_sanctum' },
-    { name: 'Neptune Macro', canyonBookmarkId: 'neptune_macro' },
-    { name: 'Titans Strait', canyonBookmarkId: 'titan_channel' },
-    { name: 'Storm Eagle', canyonBookmarkId: 'eagle_crag' },
-    { name: 'Glacial Arch', canyonBookmarkId: 'sea_arch' },
-    { name: 'Polar Vista', canyonBookmarkId: 'arctic_aerial' },
+    { name: '오로라 피오르', canyonBookmarkId: 'fjord_sanctum' },
+    { name: '넵투누스 확대', canyonBookmarkId: 'neptune_macro' },
+    { name: '티탄 해협', canyonBookmarkId: 'titan_channel' },
+    { name: '폭풍 독수리', canyonBookmarkId: 'eagle_crag' },
+    { name: '빙하 아치', canyonBookmarkId: 'sea_arch' },
+    { name: '극지 전경', canyonBookmarkId: 'arctic_aerial' },
   ],
   emerald_cloister: [
-    { name: 'Mirror Cloister', canyonBookmarkId: 'cloister_pool' },
-    { name: 'Ta Prohm Macro', canyonBookmarkId: 'ta_prohm_macro' },
-    { name: 'Panther Lair', canyonBookmarkId: 'panther_lair' },
-    { name: 'Strangler Gate', canyonBookmarkId: 'root_archway' },
-    { name: 'Inner Sanctum', canyonBookmarkId: 'inner_sanctum' },
-    { name: 'Canopy Vista', canyonBookmarkId: 'canopy_aerial' },
+    { name: '수면에 비친 회랑', canyonBookmarkId: 'cloister_pool' },
+    { name: '타프롬 확대', canyonBookmarkId: 'ta_prohm_macro' },
+    { name: '표범의 은신처', canyonBookmarkId: 'panther_lair' },
+    { name: '나무뿌리 문', canyonBookmarkId: 'root_archway' },
+    { name: '안쪽 성소', canyonBookmarkId: 'inner_sanctum' },
+    { name: '숲 위 전경', canyonBookmarkId: 'canopy_aerial' },
   ],
   spire_archipelago: [
-    { name: 'Aurelian Bay', canyonBookmarkId: 'archipelago_harbor' },
-    { name: 'Athena Macro', canyonBookmarkId: 'athena_macro' },
-    { name: 'Triton Strait', canyonBookmarkId: 'triton_strait' },
-    { name: 'Sphinx Jetty', canyonBookmarkId: 'sphinx_pier' },
-    { name: 'Mercury Arch', canyonBookmarkId: 'mercury_arch' },
-    { name: 'Aegean Vista', canyonBookmarkId: 'aegean_aerial' },
+    { name: '아우렐리안 만', canyonBookmarkId: 'archipelago_harbor' },
+    { name: '아테나 확대', canyonBookmarkId: 'athena_macro' },
+    { name: '트리톤 해협', canyonBookmarkId: 'triton_strait' },
+    { name: '스핑크스 부두', canyonBookmarkId: 'sphinx_pier' },
+    { name: '메르쿠리우스 아치', canyonBookmarkId: 'mercury_arch' },
+    { name: '에게해 전경', canyonBookmarkId: 'aegean_aerial' },
   ],
   amberwood_forest: [
-    { name: 'Cathedral Nave', canyonBookmarkId: 'amberwood_nave' },
-    { name: 'Retable Macro', canyonBookmarkId: 'retable_macro' },
-    { name: 'Hounds Glade', canyonBookmarkId: 'greyhounds_glade' },
-    { name: 'Abbey Portal', canyonBookmarkId: 'abbey_portal' },
-    { name: 'High Sanctuary', canyonBookmarkId: 'high_sanctuary' },
-    { name: 'Alpine Vista', canyonBookmarkId: 'alpine_aerial' },
+    { name: '대성당 중앙 통로', canyonBookmarkId: 'amberwood_nave' },
+    { name: '제단 장식 확대', canyonBookmarkId: 'retable_macro' },
+    { name: '사냥개 숲터', canyonBookmarkId: 'greyhounds_glade' },
+    { name: '수도원 입구', canyonBookmarkId: 'abbey_portal' },
+    { name: '높은 성소', canyonBookmarkId: 'high_sanctuary' },
+    { name: '고산 전경', canyonBookmarkId: 'alpine_aerial' },
   ],
   basalt_citadel: [
     {
-      name: 'Hero Overview',
+      name: '전체 보기',
       pose: { distance: 11.8, azimuth: 0.72, elevation: 0.26, target: [0, 1.45, 0] },
     },
     {
-      name: 'Spire Close-Up',
+      name: '첨탑 가까이',
       pose: { distance: 4.5, azimuth: 0.58, elevation: 0.22, target: [0.0, 3.85, 0.0] },
     },
     {
-      name: 'Terrace Grazing',
+      name: '테라스 옆면',
       pose: { distance: 6.2, azimuth: 2.15, elevation: 0.16, target: [-0.6, 1.4, 0.4] },
     },
     {
-      name: 'Micro-Relief',
+      name: '미세 부조',
       pose: { distance: 2.5, azimuth: -0.78, elevation: 0.24, target: [-2.2, 1.05, 2.1] },
     },
   ],
   obsidian_reliquary: [
     {
-      name: 'Hero Overview',
+      name: '전체 보기',
       pose: { distance: 10.6, azimuth: 0.65, elevation: 0.50, target: [0, 0.0, 0] },
     },
     {
-      name: 'Filigree Macro',
+      name: '세공 무늬 확대',
       pose: { distance: 2.6, azimuth: 0.65, elevation: 0.24, target: [2.45, 0.05, 2.2] },
     },
     {
-      name: 'Archway Occlusion',
+      name: '아치의 가림 효과',
       pose: { distance: 7.4, azimuth: 1.45, elevation: 0.12, target: [0.0, 0.0, 0.0] },
     },
     {
-      name: 'Braided Crest',
+      name: '땋은 장식',
       pose: { distance: 4.4, azimuth: -1.15, elevation: 0.58, target: [-2.1, 0.15, 1.6] },
     },
   ],
@@ -159,6 +162,10 @@ async function bootstrap() {
   const canvas = document.getElementById('gpu-canvas') as HTMLCanvasElement;
   const errorBanner = document.getElementById('error-banner') as HTMLDivElement;
 
+  // Point only the demo at the original project's packed, CORS-enabled data.
+  // A same-origin packed set remains available for offline and upstream-style builds.
+  setStaticBasePath(import.meta.env.VITE_VGM_STATIC_BASE
+    || new URL('./static-assets/', document.baseURI).href);
   const renderer = new VirtualMeshRenderer(canvas);
 
   // Layout marker for CSS: `desk` whenever the phone layout's media query does not match (styles.css scopes the
@@ -185,7 +192,7 @@ async function bootstrap() {
     const apply = (collapsed: boolean) => {
       host.classList.toggle('hud-collapsed', collapsed);
       btn.textContent = collapsed ? '+' : '−';
-      btn.title = `${collapsed ? 'Expand' : 'Collapse'} ${what}`;
+      btn.title = `${what} ${collapsed ? '펼치기' : '접기'}`;
       btn.setAttribute('aria-label', btn.title);
       btn.setAttribute('aria-expanded', String(!collapsed));
     };
@@ -202,10 +209,10 @@ async function bootstrap() {
       btn.blur(); // keep Space (auto-orbit) and the fly keys away from the button
     });
   };
-  wireHudCollapse('telemetry', 'btn-hud-collapse', 'hud-top-left', 'telemetry');
-  wireHudCollapse('film', 'btn-film-collapse', 'film-card', 'film link');
-  wireHudCollapse('lenses', 'btn-vis-collapse', 'hud-bottom-left', 'X-Ray lenses');
-  wireHudCollapse('views', 'btn-views-collapse', 'canyon-hud', 'views');
+  wireHudCollapse('telemetry', 'btn-hud-collapse', 'hud-top-left', '성능 지표');
+  wireHudCollapse('film', 'btn-film-collapse', 'film-card', '영상 링크');
+  wireHudCollapse('lenses', 'btn-vis-collapse', 'hud-bottom-left', '엑스레이 모드');
+  wireHudCollapse('views', 'btn-views-collapse', 'canyon-hud', '시점 목록');
 
   const showError = (msg: string) => {
     errorBanner.textContent = msg;
@@ -215,7 +222,7 @@ async function bootstrap() {
     film.target = '_blank';
     film.rel = 'noopener';
     film.className = 'error-film-link';
-    film.textContent = 'Watch the 23-minute explainer film instead\u00a0↗';
+    film.textContent = '대신 영문 해설 영상 보기 (23분)\u00a0↗';
     errorBanner.append(film);
     errorBanner.classList.remove('hidden');
   };
@@ -223,7 +230,7 @@ async function bootstrap() {
   try {
     await renderer.init();
   } catch (err) {
-    showError(`WebGPU initialization failed: ${err instanceof Error ? err.message : String(err)}`);
+    showError(`WebGPU를 시작하지 못했습니다: ${err instanceof Error ? err.message : String(err)}`);
     return;
   }
 
@@ -237,8 +244,8 @@ async function bootstrap() {
   const gpuBadge = document.getElementById('gpu-badge') as HTMLSpanElement;
   gpuBadge.textContent =
     renderer.adapterVendor !== 'unknown'
-      ? `WebGPU · ${renderer.adapterVendor.toUpperCase()} ${renderer.adapterArch} · Static VGS1`
-      : 'WebGPU · Static VGS1';
+      ? `WebGPU · ${renderer.adapterVendor.toUpperCase()} ${renderer.adapterArch} · 정적 VGS1`
+      : 'WebGPU · 정적 VGS1';
 
   const urlParams = new URLSearchParams(window.location.search);
   const benchMode = urlParams.get('bench') === '1';
@@ -264,7 +271,7 @@ async function bootstrap() {
     // handled below
   }
   if (catalog.length === 0) {
-    showError('No packed static VGS1 assets found. Run `npm run pack:static` first.');
+    showError('VGS1 데이터를 찾지 못했습니다. 연결을 확인하세요. 로컬 데이터는 npm run pack:static으로 만들 수 있습니다.');
     return;
   }
 
@@ -355,7 +362,7 @@ async function bootstrap() {
     mBtnRestore.classList.toggle('hidden', !clean);
   };
 
-  const VIS_SHORT_LABELS = ['X-Ray', 'Mosaic', 'LOD', 'Wire', 'Radar', 'Normals'];
+  const VIS_SHORT_LABELS = ['엑스레이', '모자이크', 'LOD', '외곽선', '레이더', '법선'];
 
   let compareActive = false;
   let splitRatio = 0.5;
@@ -374,7 +381,7 @@ async function bootstrap() {
       btn.classList.toggle('active', Number(btn.dataset.vis) === mode);
     }
     lodLegend.classList.toggle('hidden', mode !== 2);
-    mBtnXray.textContent = `${VIS_SHORT_LABELS[mode] ?? 'X-Ray'} ▴`;
+    mBtnXray.textContent = `${VIS_SHORT_LABELS[mode] ?? '엑스레이'} ▴`;
     mBtnXray.classList.toggle('active', activeMobileSheet === 'xray' || mode !== 0);
   };
 
@@ -382,11 +389,14 @@ async function bootstrap() {
     canyonBookmarks.innerHTML = '';
     const scene = renderer.sceneRenderer?.scene;
     if (!scene) return;
-    canyonBadge.textContent = scene.badgeTitle;
-    for (const bm of scene.bookmarks) {
+    const id = currentAssetEntry.id;
+    const copy = worldCopy(id);
+    canyonBadge.textContent = copy?.name ?? scene.badgeTitle;
+    for (const [index, bm] of scene.bookmarks.entries()) {
       const b = document.createElement('button');
       b.dataset.bm = bm.id;
-      b.textContent = bm.label;
+      const preset = ASSET_PRESETS[id]?.find((p) => p.canyonBookmarkId === bm.id);
+      b.textContent = preset ? `${index + 1} · ${preset.name}` : bm.label;
       canyonBookmarks.appendChild(b);
     }
   };
@@ -398,13 +408,13 @@ async function bootstrap() {
       btn.classList.toggle('active', !tourOn && (btn as HTMLButtonElement).dataset.bm === activeBm);
     }
     btnCanyonTour.classList.toggle('active', tourOn);
-    btnCanyonTour.textContent = tourOn ? '❚❚ Pause Tour' : '▶ Guided Tour';
+    btnCanyonTour.textContent = tourOn ? '❚❚ 투어 일시정지' : '▶ 안내 투어';
     if (renderer.isSceneMode) {
       mBtnTour.classList.toggle('active', tourOn);
-      mBtnTour.textContent = tourOn ? '❚❚ Tour' : '▶ Tour';
+      mBtnTour.textContent = tourOn ? '❚❚ 투어' : '▶ 투어';
     } else {
       mBtnTour.classList.toggle('active', autoOrbit);
-      mBtnTour.textContent = autoOrbit ? '❚❚ Orbit' : '⟳ Orbit';
+      mBtnTour.textContent = autoOrbit ? '❚❚ 회전' : '⟳ 회전';
     }
   };
 
@@ -412,13 +422,13 @@ async function bootstrap() {
     chkFreeze.checked = frozen;
     btnCanyonFreeze.classList.toggle('active', frozen);
     btnCanyonFreeze.textContent = frozen
-      ? '▶ Return to World View (F)'
-      : '⚡ Freeze Camera & Inspect Cut (F)';
+      ? '▶ 세계 시점으로 돌아가기 (F)'
+      : '⚡ 시점 고정 및 가시 범위 확인 (F)';
     mBtnCut.classList.toggle('active', frozen);
-    mBtnCut.textContent = frozen ? '▶ Live' : '⚡ Cut';
-    const worldTitle = renderer.sceneRenderer?.scene.badgeTitle ?? 'VIRTUALIZED WORLD';
-    freezeCopy.innerHTML = `<strong>FROZEN ${worldTitle} CUT</strong> — Everything outside the cyan cone was <b>culled live on the GPU</b> from 100M+ virtualized triangles. Drag to orbit!`;
-    btnResumeDrive.textContent = 'Resume View (F)';
+    mBtnCut.textContent = frozen ? '▶ 재개' : '⚡ 고정';
+    const worldTitle = worldCopy(currentAssetEntry.id)?.name ?? '가상 세계';
+    freezeCopy.innerHTML = `<strong>${worldTitle} · 시점 고정</strong> · 청록색 시야 범위 바깥은 <b>GPU에서 실시간으로 제외됩니다</b>. 드래그해 둘러보세요.`;
+    btnResumeDrive.textContent = '시점 고정 해제 (F)';
     freezeBanner.classList.toggle('hidden', !(frozen && renderer.isSceneMode));
     syncCanyonBookmarkButtons();
   };
@@ -446,20 +456,20 @@ async function bootstrap() {
     compareActive = false;
     compareOverlay.classList.add('hidden');
     btnCompare.classList.remove('active');
-    btnCompare.textContent = 'Compare vs Full-Fidelity Ref';
+    btnCompare.textContent = '원본 해상도와 비교';
     renderer.releaseGroundTruthReference();
   };
 
   for (const item of catalog) {
     const opt = document.createElement('option');
     opt.value = item.id;
-    opt.textContent = `${item.title} (${fmtCount(item.sourceTriangleCount)} tris)`;
+    opt.textContent = `${worldCopy(item.id)?.name ?? item.title} (${fmtCount(item.sourceTriangleCount)}개 삼각형)`;
     selAsset.appendChild(opt);
   }
 
   const populatePresets = (assetId: string, entry: VgmCatalogEntry) => {
     presetsWrap.innerHTML = '';
-    const presets = ASSET_PRESETS[assetId] ?? [{ name: 'Overview', pose: entry.defaultCamera }];
+    const presets = ASSET_PRESETS[assetId] ?? [{ name: '전체 보기', pose: entry.defaultCamera }];
     for (const p of presets) {
       const b = document.createElement('button');
       b.textContent = p.name;
@@ -485,7 +495,7 @@ async function bootstrap() {
     const entry = catalog.find((c) => c.id === assetId) ?? catalog[0];
     currentAssetEntry = entry;
     selAsset.value = entry.id;
-    assetSubtitle.textContent = entry.subtitle;
+    assetSubtitle.textContent = worldCopy(entry.id)?.description ?? entry.subtitle;
     populatePresets(entry.id, entry);
 
     // Choose balanced pool budgets per showcase (56 MB for 100M+ tri multi-asset worlds, 24 MB studio)
@@ -513,11 +523,11 @@ async function bootstrap() {
     btnCompare.classList.toggle('hidden', isScene);
     controlPanel.classList.toggle('full-height', !isScene);
     btnVis0.textContent = isScene
-      ? (renderer.sceneRenderer?.scene.vis0Label ?? '1 · Virtual World')
-      : '1 · Studio PBR';
+      ? `1 · ${worldCopy(entry.id)?.short ?? '가상 세계'}`
+      : '1 · 스튜디오 PBR';
     hintLine.innerHTML = isScene
-      ? 'Drag: Orbit · <code>W A S D</code> + <code>Q E</code>: Fast Fly · <code>Shift</code> 3× Turbo · <code>F</code> Freeze Cut · <code>1–6</code> X-Ray · <code>H</code> Hide HUD'
-      : 'Drag: Orbit · Shift+Drag / Right-Drag: Pan · Scroll: Zoom · <code>F</code> Freeze LOD · <code>Space</code> Auto-Orbit · <code>H</code> Hide HUD';
+      ? '드래그: 회전 · <code>W A S D</code> + <code>Q E</code>: 비행 · <code>Shift</code> 3배 가속 · <code>F</code> 시점 고정 · <code>1–6</code> 엑스레이 · <code>H</code> 표시 전환 · <code>R</code> 첫 시점'
+      : '드래그: 회전 · Shift+드래그 또는 오른쪽 드래그: 평행 이동 · 스크롤: 확대·축소 · <code>F</code> LOD 고정 · <code>Space</code> 자동 회전 · <code>H</code> 표시 전환 · <code>R</code> 첫 시점';
 
     // Keep hero showcases clean and full-bleed on load; open Inspector automatically on studio sculpts (desktop only)
     if (!benchMode) {
@@ -530,7 +540,13 @@ async function bootstrap() {
   };
 
   const initialAsset = urlParams.get('asset') || catalog[0].id;
-  await selectAsset(initialAsset);
+  try {
+    await selectAsset(initialAsset);
+  } catch (err) {
+    console.error('Initial world load error:', err);
+    showError('세계를 불러오지 못했습니다. 네트워크 연결을 확인하고 새로고침하세요.');
+    return;
+  }
 
   // Wire UI controls
   selAsset.addEventListener('change', () => {
@@ -680,7 +696,7 @@ async function bootstrap() {
     }
     autoOrbit = false;
     btnOrbit.classList.remove('active');
-    btnCompare.textContent = 'Rendering Full-Fidelity Ref...';
+    btnCompare.textContent = '원본 해상도로 그리는 중…';
     btnCompare.disabled = true;
     try {
       const w = canvas.width;
@@ -701,16 +717,16 @@ async function bootstrap() {
       compareRefCanvas.style.clipPath = `inset(0 0 0 ${splitRatio * 100}%)`;
       compareDivider.style.left = `${splitRatio * 100}%`;
       compareMetricsPill.textContent =
-        `PSNR ${diff.psnr.toFixed(2)} dB · MAE ${diff.mae.toFixed(2)}/255 · Interior Cracks ${diff.interiorCrackPx} px · ` +
-        `Virt ${fmtCount(virt.gpuStats.visibleTriangles)} vs Ref ${fmtCount(ref.gpuStats.visibleTriangles)} tris`;
+        `PSNR ${diff.psnr.toFixed(2)} dB · MAE ${diff.mae.toFixed(2)}/255 · 내부 틈 ${diff.interiorCrackPx} px · ` +
+        `가상화 ${fmtCount(virt.gpuStats.visibleTriangles)} / 원본 ${fmtCount(ref.gpuStats.visibleTriangles)}개 삼각형`;
 
       compareOverlay.classList.remove('hidden');
       compareActive = true;
       btnCompare.classList.add('active');
-      btnCompare.textContent = 'Exit Reference Compare';
+      btnCompare.textContent = '비교 모드 닫기';
     } catch (err) {
       console.error('Compare error:', err);
-      btnCompare.textContent = 'Compare Failed (Retry)';
+      btnCompare.textContent = '비교 실패 (다시 시도)';
     } finally {
       btnCompare.disabled = false;
     }
@@ -884,15 +900,15 @@ async function bootstrap() {
 
     if (ev.key >= '1' && ev.key <= '6') {
       setVisMode((Number(ev.key) - 1) as VisMode);
-    } else if (ev.key === 'f' || ev.key === 'F') {
+    } else if (ev.code === 'KeyF') {
       toggleFreezeAndFlyUp();
-    } else if ((ev.key === 'h' || ev.key === 'H') && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+    } else if ((ev.code === 'KeyH') && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
       setCleanHud(!cleanHud);
     } else if (ev.key === ' ') {
       ev.preventDefault();
       autoOrbit = !autoOrbit;
       btnOrbit.classList.toggle('active', autoOrbit);
-    } else if (ev.key === 'r' || ev.key === 'R') {
+    } else if (ev.code === 'KeyR') {
       if (renderer.isSceneMode && renderer.sceneRenderer) {
         const firstBm = renderer.sceneRenderer.scene.bookmarks[0]?.id;
         if (firstBm) {
@@ -959,16 +975,16 @@ async function bootstrap() {
         const skippedPct = Math.max(0, 100 - triPct);
         elTris.textContent = `${fmtCount(t.gpuStats.visibleTriangles)} / ${fmtCount(t.sourceTriangles)}`;
         elTrisSub.textContent = renderer.isSceneMode
-          ? `${skippedPct.toFixed(2)}% culled live · ${fmtCount(t.gpuStats.visibleClusters)} meshlets`
-          : `${triPct.toFixed(1)}% · ${fmtCount(t.gpuStats.visibleClusters)} cl · ${fmtCount(t.gpuStats.occludedCulled)} Hi-Z`;
+          ? `${skippedPct.toFixed(2)}% 실시간 제외 · 메시릿 ${fmtCount(t.gpuStats.visibleClusters)}개`
+          : `${triPct.toFixed(1)}% · ${fmtCount(t.gpuStats.visibleClusters)}개 클러스터 · Hi-Z 제외 ${fmtCount(t.gpuStats.occludedCulled)}개`;
         barTris.style.width = `${Math.min(100, triPct * (renderer.isSceneMode ? 40 : 3))}%`;
 
         const poolPct = (t.pool.residentPages / Math.max(1, t.pool.maxSlots)) * 100;
         const fullUncompMB = (t.sourceTriangles * 36) / (1024 * 1024);
         elVram.textContent = `${fmtBytes(t.pool.residentGeometryBytes)} / ${fmtBytes(t.pool.poolAllocatedBytes)}`;
         elVramSub.textContent = renderer.isSceneMode
-          ? `vs ~${(fullUncompMB / 1024).toFixed(1)} GB uncompressed · ${t.pool.totalEvictions} evicted`
-          : `${t.pool.residentPages}/${t.pool.totalPages} pages · ${t.pool.totalEvictions} evicted`;
+          ? `비압축 약 ${(fullUncompMB / 1024).toFixed(1)} GB · 제거 ${t.pool.totalEvictions}회`
+          : `${t.pool.residentPages}/${t.pool.totalPages} 페이지 · 제거 ${t.pool.totalEvictions}회`;
         barVram.style.width = `${Math.min(100, poolPct)}%`;
 
         const gpuStr = t.gpuTiming.supported
@@ -977,21 +993,21 @@ async function bootstrap() {
         elGpu.textContent = `${gpuStr} · ${Math.round(t.fps)} FPS`;
         elGpuSub.textContent = t.gpuTiming.supported
           ? renderer.isSceneMode
-            ? `cull ${t.gpuTiming.cullMs.toFixed(2)}ms · GTAO ${t.gpuTiming.hizMs.toFixed(2)}ms · draw ${t.gpuTiming.renderMs.toFixed(2)}ms`
-            : `cull ${t.gpuTiming.cullMs.toFixed(2)}ms · draw ${t.gpuTiming.renderMs.toFixed(2)}ms · CPU ${t.cpuEncodeMs.toFixed(2)}ms`
-          : `CPU encode ${t.cpuEncodeMs.toFixed(2)}ms · ${t.validationErrorCount} errs`;
+            ? `컬링 ${t.gpuTiming.cullMs.toFixed(2)} ms · GTAO ${t.gpuTiming.hizMs.toFixed(2)} ms · 그리기 ${t.gpuTiming.renderMs.toFixed(2)} ms`
+            : `컬링 ${t.gpuTiming.cullMs.toFixed(2)} ms · 그리기 ${t.gpuTiming.renderMs.toFixed(2)} ms · CPU ${t.cpuEncodeMs.toFixed(2)}ms`
+          : `CPU 인코딩 ${t.cpuEncodeMs.toFixed(2)} ms · 오류 ${t.validationErrorCount}건`;
 
         const status = t.streaming.isConverged
-          ? 'Converged'
-          : `${t.streaming.inFlightPages} in-flight`;
+          ? '전송 완료'
+          : `전송 중 ${t.streaming.inFlightPages}개`;
         const wireRatio =
           t.streaming.totalWireBytes > 0
             ? Math.max(1.0, t.streaming.totalNetworkBytes / t.streaming.totalWireBytes)
             : 1.0;
         elStream.textContent = `${fmtBytes(t.streaming.totalWireBytes)} · ${status}`;
         elStreamSub.textContent = renderer.isSceneMode
-          ? `of ${fmtBytes(currentAssetEntry.fileSizeBytes)} static · ${wireRatio.toFixed(1)}× wire · ${t.streaming.droppedPages} drop · ${t.validationErrorCount} errs`
-          : `of ${fmtBytes(currentAssetEntry.fileSizeBytes)} static · CPU→GPU ${fmtBytes(t.steadyStateBytesPerFrame)}/f · ${t.validationErrorCount} errs`;
+          ? `전체 ${fmtBytes(currentAssetEntry.fileSizeBytes)} · 전송량 ${wireRatio.toFixed(1)}배 · 드롭 ${t.streaming.droppedPages}개 · 오류 ${t.validationErrorCount}건`
+          : `전체 ${fmtBytes(currentAssetEntry.fileSizeBytes)} · CPU→GPU ${fmtBytes(t.steadyStateBytesPerFrame)}/프레임 · 오류 ${t.validationErrorCount}건`;
         mCompactStats.textContent = `${fmtCount(t.gpuStats.visibleTriangles)}/${fmtCount(t.sourceTriangles)} · ${Math.round(t.fps)} FPS`;
         hudCompactStats.textContent = mCompactStats.textContent;
       }
