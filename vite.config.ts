@@ -1,6 +1,8 @@
+// Modified in the Korean localization fork: relative paths for project Pages.
 import { defineConfig } from 'vite';
 
 export default defineConfig({
+  base: "./",
   server: {
     port: 5173,
     proxy: {

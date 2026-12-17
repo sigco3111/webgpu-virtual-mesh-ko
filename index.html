@@ -1,44 +1,44 @@
 <!doctype html>
-<html lang="en">
+<!-- Modified in the Korean localization fork: demo UI and metadata. -->
+<html lang="ko">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <link rel="icon" href="data:," />
-    <title>webgpu-virtual-mesh — Virtualized Geometry for WebGPU</title>
-    <meta name="description" content="Fly through five worlds built from 3D scans: 253 million triangles counting every copy, drawn live in your browser with WebGPU and streamed from plain static files." />
+    <title>WebGPU 가상 메시</title>
+    <meta name="description" content="3D 스캔으로 만든 다섯 세계를 날아보세요. 브라우저에서 WebGPU로 그리며, 정적 파일에서 필요한 지오메트리만 불러옵니다." />
     <!-- Link previews (social cards, chat unfurls). Crawlers need absolute addresses: change these if the demo is hosted elsewhere.
          The image is public/og.jpg, 1200x630. -->
-    <link rel="canonical" href="https://webgpu-virtual-mesh.neuralcolumn.com/" />
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ko_KR" />
     <meta property="og:site_name" content="webgpu-virtual-mesh" />
-    <meta property="og:title" content="webgpu-virtual-mesh — Virtualized Geometry for WebGPU" />
-    <meta property="og:description" content="Fly through five worlds built from 3D scans, 253 million triangles in all, drawn live in your browser and streamed from plain static files." />
-    <meta property="og:url" content="https://webgpu-virtual-mesh.neuralcolumn.com/" />
+    <meta property="og:title" content="WebGPU 가상 메시" />
+    <meta property="og:description" content="3D 스캔으로 만든 다섯 세계를 WebGPU로 탐험하는 지오메트리 스트리밍 데모입니다." />
     <meta property="og:image" content="https://webgpu-virtual-mesh.neuralcolumn.com/og.jpg" />
     <meta property="og:image:secure_url" content="https://webgpu-virtual-mesh.neuralcolumn.com/og.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Five worlds from the demo side by side, each with a scanned statue or carving, under the name webgpu-virtual-mesh" />
+    <meta property="og:image:alt" content="스캔한 조각상을 담은 다섯 세계를 나란히 배치한 데모 이미지" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="webgpu-virtual-mesh — Virtualized Geometry for WebGPU" />
-    <meta name="twitter:description" content="Fly through five worlds built from 3D scans, 253 million triangles in all, drawn live in your browser and streamed from plain static files." />
+    <meta name="twitter:title" content="WebGPU 가상 메시" />
+    <meta name="twitter:description" content="3D 스캔으로 만든 다섯 세계를 WebGPU로 탐험하는 지오메트리 스트리밍 데모입니다." />
     <meta name="twitter:image" content="https://webgpu-virtual-mesh.neuralcolumn.com/og.jpg" />
-    <meta name="twitter:image:alt" content="Five worlds from the demo side by side, each with a scanned statue or carving, under the name webgpu-virtual-mesh" />
+    <meta name="twitter:image:alt" content="스캔한 조각상을 담은 다섯 세계를 나란히 배치한 데모 이미지" />
     <link rel="stylesheet" href="/src/demo/styles.css" />
   </head>
   <body>
     <div id="app">
-      <canvas id="gpu-canvas"></canvas>
+      <canvas id="gpu-canvas" aria-label="WebGPU 3D 세계 뷰어"></canvas>
 
       <!-- Interactive Split-Screen Reference Overlay (hidden until active) -->
       <div id="compare-overlay" class="hidden">
         <canvas id="compare-ref-canvas"></canvas>
         <div id="compare-divider">
           <div class="divider-handle">
-            <span>VIRTUALIZED</span>
+            <span>가상화 렌더링</span>
             <span class="divider-grip">||</span>
-            <span>FULL-FIDELITY REF</span>
+            <span>원본 해상도</span>
           </div>
         </div>
         <div id="compare-metrics-pill"></div>
@@ -48,218 +48,218 @@
       <div id="freeze-banner" class="hidden">
         <div class="freeze-dot"></div>
         <div class="freeze-copy" id="freeze-copy">
-          <strong>FROZEN CAMERA CUT</strong> — Everything outside the cyan cone was <b>culled live on the GPU</b>. Drag to orbit!
+          <strong>카메라 시점 고정</strong> · 청록색 시야 범위 바깥은 <b>GPU에서 실시간으로 제외됩니다</b>. 드래그해 둘러보세요.
         </div>
-        <button id="btn-resume-drive" class="btn-cyan-sm">Resume View (F)</button>
+        <button id="btn-resume-drive" class="btn-cyan-sm">시점 고정 해제 (F)</button>
       </div>
 
       <!-- Mobile Compact Top & Bottom Bars (<= 860px only; keeps ~88% of screen pure unobstructed 3D!) -->
-      <div id="mobile-top-bar" aria-label="Mobile HUD">
-        <button id="m-btn-stats" class="m-pill m-stats-pill" title="Toggle live telemetry">
+      <div id="mobile-top-bar" aria-label="모바일 상태 표시">
+        <button id="m-btn-stats" class="m-pill m-stats-pill" title="실시간 성능 지표 표시 전환">
           <span class="brand-dot"></span>
-          <span id="m-compact-stats">Loading…</span>
+          <span id="m-compact-stats">불러오는 중…</span>
           <span class="m-chev" id="m-stats-chev">▾</span>
         </button>
         <div class="m-top-actions">
-          <button id="m-btn-clean" class="m-pill m-icon-pill" title="Hide / show overlays" aria-label="Toggle clean view">👁</button>
-          <button id="m-btn-worlds" class="m-pill m-worlds-pill" title="Worlds &amp; Inspector">
-            <span>Worlds &amp; ⚙</span>
+          <button id="m-btn-clean" class="m-pill m-icon-pill" title="화면 표시 숨기기·보이기" aria-label="화면 표시 전환">👁</button>
+          <button id="m-btn-worlds" class="m-pill m-worlds-pill" title="세계 및 검사 패널">
+            <span>세계 · 설정</span>
           </button>
         </div>
       </div>
 
       <!-- Explainer film link (phone layout; the desktop link sits under the telemetry cards) -->
-      <a id="m-film-link" class="m-pill" href="https://webgpu-virtual-mesh-explainer.neuralcolumn.com/" target="_blank" rel="noopener" title="Watch the 23-minute explainer film about this engine">
+      <a id="m-film-link" class="m-pill" href="https://webgpu-virtual-mesh-explainer.neuralcolumn.com/" target="_blank" rel="noopener" title="이 엔진의 23분 해설 영상 보기">
         <span class="film-tri" aria-hidden="true"></span>
-        <span>Explainer film · 23 min</span>
+        <span>해설 영상 · 23분</span>
       </a>
 
-      <button id="m-btn-restore" class="m-pill hidden" title="Show HUD (H)">Show HUD</button>
+      <button id="m-btn-restore" class="m-pill hidden" title="화면 표시 켜기 (H)">표시 켜기</button>
 
-      <div id="mobile-bottom-dock" aria-label="Mobile controls">
-        <button id="m-btn-tour" class="m-dock-btn m-dock-amber">▶ Tour</button>
-        <button id="m-btn-views" class="m-dock-btn">Views ▴</button>
-        <button id="m-btn-xray" class="m-dock-btn">X-Ray ▴</button>
-        <button id="m-btn-cut" class="m-dock-btn m-dock-cyan">⚡ Cut</button>
+      <div id="mobile-bottom-dock" aria-label="모바일 조작">
+        <button id="m-btn-tour" class="m-dock-btn m-dock-amber">▶ 투어</button>
+        <button id="m-btn-views" class="m-dock-btn">시점 ▴</button>
+        <button id="m-btn-xray" class="m-dock-btn">엑스레이 ▴</button>
+        <button id="m-btn-cut" class="m-dock-btn m-dock-cyan">⚡ 고정</button>
       </div>
 
       <!-- Top-Left Brand & Plain-English Live Telemetry HUD -->
       <header id="hud-top-left">
         <div class="brand-row">
           <div class="brand-dot"></div>
-          <h1>webgpu-virtual-mesh</h1>
+          <h1>WebGPU 가상 메시</h1>
           <span id="gpu-badge" class="badge">WebGPU</span>
-          <a href="/report/" class="report-link" title="54-Cycle Autoresearch &amp; Static Benchmarks Report">Report ↗</a>
+          <a href="https://webgpu-virtual-mesh.neuralcolumn.com/report/" class="report-link" title="54회 실험 및 정적 호스팅 벤치마크 보고서 (영문)">보고서 ↗</a>
           <span id="hud-compact-stats" class="hud-compact-stats"></span>
-          <button id="btn-hud-collapse" class="hud-ctl" type="button" title="Collapse telemetry" aria-label="Collapse telemetry" aria-expanded="true">−</button>
+          <button id="btn-hud-collapse" class="hud-ctl" type="button" title="성능 지표 접기" aria-label="성능 지표 접기" aria-expanded="true">−</button>
         </div>
-        <p id="asset-subtitle" class="subtitle">Loading virtualized open world...</p>
+        <p id="asset-subtitle" class="subtitle">가상 세계를 불러오는 중…</p>
 
         <div class="telemetry-grid">
           <div class="metric-card">
-            <div class="metric-label">Rendered Triangles</div>
+            <div class="metric-label">렌더링한 삼각형</div>
             <div class="metric-value" id="m-tris">--</div>
             <div class="metric-sub" id="m-tris-sub">--</div>
             <div class="bar-track"><div class="bar-fill cyan" id="bar-tris"></div></div>
           </div>
 
           <div class="metric-card">
-            <div class="metric-label">GPU Resident Pool</div>
+            <div class="metric-label">GPU 상주 메모리</div>
             <div class="metric-value" id="m-vram">--</div>
             <div class="metric-sub" id="m-vram-sub">--</div>
             <div class="bar-track"><div class="bar-fill amber" id="bar-vram"></div></div>
           </div>
 
           <div class="metric-card">
-            <div class="metric-label">GPU / Frame Time</div>
+            <div class="metric-label">GPU·프레임 시간</div>
             <div class="metric-value" id="m-gpu">--</div>
             <div class="metric-sub" id="m-gpu-sub">--</div>
           </div>
 
           <div class="metric-card">
-            <div class="metric-label">Streamed On Demand</div>
+            <div class="metric-label">필요할 때 받은 데이터</div>
             <div class="metric-value" id="m-stream">--</div>
             <div class="metric-sub" id="m-stream-sub">--</div>
           </div>
         </div>
 
         <div id="film-card" class="film-card">
-          <a id="film-link" class="film-link" href="https://webgpu-virtual-mesh-explainer.neuralcolumn.com/" target="_blank" rel="noopener" title="Watch the 23-minute explainer film about this engine">
+          <a id="film-link" class="film-link" href="https://webgpu-virtual-mesh-explainer.neuralcolumn.com/" target="_blank" rel="noopener" title="이 엔진의 23분 해설 영상 보기">
             <span class="film-thumb" aria-hidden="true">
               <img src="/src/demo/film-thumb.jpg" alt="" width="72" height="40" />
               <span class="film-play"><span class="film-tri"></span></span>
             </span>
             <span class="film-copy">
-              <strong>Watch the explainer film</strong>
-              <span class="film-sub">23 min · how this engine works</span>
+              <strong>해설 영상 보기</strong>
+              <span class="film-sub">23분 · 엔진 작동 원리</span>
             </span>
             <span class="film-arrow" aria-hidden="true">↗</span>
             <!-- the same link as a small pill, shown when the card is collapsed -->
-            <span class="film-mini"><span class="film-tri" aria-hidden="true"></span>Explainer film · 23 min</span>
+            <span class="film-mini"><span class="film-tri" aria-hidden="true"></span>해설 영상 · 23분</span>
           </a>
-          <button id="btn-film-collapse" class="hud-ctl" type="button" title="Collapse film link" aria-label="Collapse film link" aria-expanded="true">−</button>
+          <button id="btn-film-collapse" class="hud-ctl" type="button" title="영상 링크 접기" aria-label="영상 링크 접기" aria-expanded="true">−</button>
         </div>
       </header>
 
       <!-- Bottom-Left X-Ray Lens Bar + Hints -->
       <div id="hud-bottom-left">
         <div class="vis-row">
-          <button id="btn-vis-collapse" class="hud-ctl" type="button" title="Collapse X-Ray lenses" aria-label="Collapse X-Ray lenses" aria-expanded="true">−</button>
+          <button id="btn-vis-collapse" class="hud-ctl" type="button" title="엑스레이 모드 접기" aria-label="엑스레이 모드 접기" aria-expanded="true">−</button>
           <div class="vis-pills" id="vis-pills">
-            <button data-vis="0" class="active" id="btn-vis-0">1 · Sun Canyon</button>
-            <button data-vis="1">2 · Meshlet Mosaic</button>
-            <button data-vis="2">3 · Detail Distance</button>
-            <button data-vis="3">4 · Wireframe</button>
-            <button data-vis="4">5 · Stream Radar</button>
-            <button data-vis="5">6 · Normals</button>
+            <button data-vis="0" class="active" id="btn-vis-0">1 · 태양 협곡</button>
+            <button data-vis="1">2 · 메시릿 모자이크</button>
+            <button data-vis="2">3 · 거리별 세부도</button>
+            <button data-vis="3">4 · 와이어프레임</button>
+            <button data-vis="4">5 · 스트리밍 레이더</button>
+            <button data-vis="5">6 · 법선</button>
           </div>
         </div>
         <div class="legend-row hidden" id="lod-legend">
-          <span class="leg"><i style="background:#3df0fa"></i>LOD 0 (Native Close)</span>
+          <span class="leg"><i style="background:#3df0fa"></i>LOD 0 (가까운 원본)</span>
           <span class="leg"><i style="background:#38e08f"></i>LOD 1</span>
           <span class="leg"><i style="background:#ade63d"></i>LOD 2</span>
           <span class="leg"><i style="background:#fac72e"></i>LOD 3</span>
           <span class="leg"><i style="background:#fa732e"></i>LOD 4</span>
-          <span class="leg"><i style="background:#eb3361"></i>LOD 5+ (Distant)</span>
+          <span class="leg"><i style="background:#eb3361"></i>LOD 5+ (먼 거리)</span>
         </div>
         <div class="hint-line" id="hint-line">
-          Drag: Orbit · <code>W A S D</code> + <code>Q E</code>: Fast Fly · <code>Shift</code> 3× Turbo · <code>F</code> Freeze Cut · <code>1–6</code> X-Ray · <code>H</code> Hide HUD
+          드래그: 회전 · <code>W A S D</code> + <code>Q E</code>: 비행 · <code>Shift</code> 3배 가속 · <code>F</code> 시점 고정 · <code>1–6</code> 엑스레이 · <code>H</code> 표시 전환
         </div>
       </div>
 
       <!-- Bottom-Right Virtualized World Cinema Bar -->
       <div id="canyon-hud" class="hidden">
         <div class="canyon-hud-header">
-          <span class="canyon-badge" id="canyon-badge">SANCTUM OF THE SUN CANYON</span>
+          <span class="canyon-badge" id="canyon-badge">태양 협곡의 성소</span>
           <span class="canyon-hud-ctls">
-            <button id="btn-canyon-tour" class="btn-tour-pill">▶ Guided Tour</button>
-            <button id="btn-views-collapse" class="hud-ctl" type="button" title="Collapse views" aria-label="Collapse views" aria-expanded="true">−</button>
+            <button id="btn-canyon-tour" class="btn-tour-pill">▶ 안내 투어</button>
+            <button id="btn-views-collapse" class="hud-ctl" type="button" title="시점 목록 접기" aria-label="시점 목록 접기" aria-expanded="true">−</button>
           </span>
         </div>
         <div class="canyon-bm-grid" id="canyon-bookmarks"></div>
         <button id="btn-canyon-freeze" class="btn-hero-xray">
-          ⚡ Freeze Camera &amp; Inspect Cut (F)
+          ⚡ 시점 고정 및 가시 범위 확인 (F)
         </button>
       </div>
 
       <!-- Right Collapsible Inspector Drawer -->
       <aside id="control-panel">
         <div class="panel-header">
-          <span>Inspector &amp; Worlds</span>
+          <span>검사 패널 및 세계</span>
           <span class="panel-header-ctls">
-            <button id="btn-hud-clean" class="hud-ctl" type="button" title="Hide all overlays (H)" aria-label="Hide all overlays">👁</button>
-            <button id="btn-collapse" title="Toggle Inspector">−</button>
+            <button id="btn-hud-clean" class="hud-ctl" type="button" title="화면 표시 숨기기 (H)" aria-label="화면 표시 숨기기">👁</button>
+            <button id="btn-collapse" title="검사 패널 표시 전환">−</button>
           </span>
         </div>
         <div id="panel-body">
           <section class="ctrl-section">
-            <label class="section-title">World / Hero Asset</label>
-            <select id="sel-asset"></select>
+            <label class="section-title">세계 / 개별 모델</label>
+            <select id="sel-asset" aria-label="세계 또는 개별 모델 선택"></select>
           </section>
 
           <section class="ctrl-section">
-            <label class="section-title" id="presets-label">Scenic Views &amp; Sectors</label>
+            <label class="section-title" id="presets-label">주요 시점과 구역</label>
             <div class="preset-grid" id="camera-presets"></div>
             <div class="row-gap" id="orbit-btn-wrap">
-              <button id="btn-orbit" class="btn-secondary full">Auto-Orbit Flythrough</button>
+              <button id="btn-orbit" class="btn-secondary full">자동 회전 감상</button>
             </div>
           </section>
 
           <section class="ctrl-section">
             <label class="section-title">
-              Screen-Space Error Threshold
+              화면 공간 오차 한계
               <span class="val-readout" id="val-thresh">1.00 px</span>
             </label>
-            <input type="range" id="rng-thresh" min="0.25" max="6.0" step="0.05" value="1.0" />
+            <input type="range" id="rng-thresh" aria-label="화면 공간 오차 한계" min="0.25" max="6.0" step="0.05" value="1.0" />
 
             <label class="section-title" style="margin-top: 10px">
-              GPU Resident Pool Budget
+              GPU 상주 메모리 한도
               <span class="val-readout" id="val-budget">32 MB</span>
             </label>
-            <input type="range" id="rng-budget" min="4" max="96" step="2" value="56" />
+            <input type="range" id="rng-budget" aria-label="GPU 상주 메모리 한도" min="4" max="96" step="2" value="56" />
           </section>
 
           <section class="ctrl-section">
-            <label class="section-title">GPU Pipeline &amp; Diagnostics</label>
+            <label class="section-title">GPU 처리 및 진단</label>
             <label class="toggle-row">
               <input type="checkbox" id="chk-freeze" />
-              <span>Freeze LOD / Inspect Frustum</span>
+              <span>LOD 고정 / 카메라 시야 검사</span>
             </label>
             <label class="toggle-row">
               <input type="checkbox" id="chk-frustum" checked />
-              <span>Frustum Culling (Compute)</span>
+              <span>카메라 시야 밖 제외 (컴퓨트)</span>
             </label>
             <label class="toggle-row">
               <input type="checkbox" id="chk-backface" checked />
-              <span>Normal-Cone Backface Culling</span>
+              <span>법선 원뿔로 뒷면 제외</span>
             </label>
             <label class="toggle-row">
               <input type="checkbox" id="chk-hiz" checked />
-              <span>Two-Phase Hi-Z Occlusion Culling</span>
+              <span>2단계 Hi-Z로 가려진 부분 제외</span>
             </label>
             <div class="row-gap" style="margin-top: 8px">
-              <button id="btn-compare" class="btn-accent full">Compare vs Full-Fidelity Ref</button>
+              <button id="btn-compare" class="btn-accent full">원본 해상도와 비교</button>
             </div>
           </section>
 
           <section class="ctrl-section">
-            <label class="section-title">Network Simulation (HTTP/2 Range)</label>
-            <select id="sel-throttle">
-              <option value="none">Unthrottled (Native)</option>
-              <option value="4g">Simulated Fast 4G (35ms / 25 Mbps)</option>
-              <option value="3g">Simulated Slow 3G (120ms / 3 Mbps)</option>
+            <label class="section-title">네트워크 모의실험 (HTTP/2 Range)</label>
+            <select id="sel-throttle" aria-label="모의 네트워크 속도">
+              <option value="none">제한 없음 (실제 연결)</option>
+              <option value="4g">빠른 4G 모의실험 (35 ms / 25 Mbps)</option>
+              <option value="3g">느린 3G 모의실험 (120 ms / 3 Mbps)</option>
             </select>
             <div class="row-gap" style="margin-top: 8px">
-              <button id="btn-flush" class="btn-secondary full">Flush Pool &amp; Re-Stream Live</button>
+              <button id="btn-flush" class="btn-secondary full">메모리 비우고 다시 불러오기</button>
             </div>
           </section>
 
           <section class="ctrl-section">
-            <label class="section-title">Benchmarks &amp; Documentation</label>
+            <label class="section-title">벤치마크 및 문서</label>
             <div class="row-gap doc-links">
-              <a href="https://webgpu-virtual-mesh-explainer.neuralcolumn.com/" target="_blank" rel="noopener" class="btn-secondary full link-btn film-btn">▶ Explainer Film (23 min) ↗</a>
-              <a href="/report/" class="btn-secondary full link-btn">54-Cycle Autoresearch Report ↗</a>
-              <a href="https://github.com/ericflo/webgpu-virtual-mesh" target="_blank" rel="noopener" class="btn-secondary full link-btn">GitHub Source ↗</a>
+              <a href="https://webgpu-virtual-mesh-explainer.neuralcolumn.com/" target="_blank" rel="noopener" class="btn-secondary full link-btn film-btn">▶ 해설 영상 (23분, 영문) ↗</a>
+              <a href="https://webgpu-virtual-mesh.neuralcolumn.com/report/" class="btn-secondary full link-btn">54회 실험 보고서 (영문) ↗</a>
+              <a href="https://github.com/ericflo/webgpu-virtual-mesh" target="_blank" rel="noopener" class="btn-secondary full link-btn">GitHub 원본 코드 ↗</a>
             </div>
           </section>
         </div>
